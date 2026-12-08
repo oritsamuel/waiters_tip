@@ -29,7 +29,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (pathname.startsWith('/api/waiter-tips') || pathname.startsWith('/api/transaction')) {
+  if (pathname.startsWith('/api/waiter-tips')) {
     const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
 
     if (!isLikelyJwt(token)) {
@@ -46,6 +46,5 @@ export const config = {
     '/api/waiter-tips/:path*',
     '/api/waiter-tips',
     '/api/waiter/tip',
-    '/api/transaction',
   ],
 };

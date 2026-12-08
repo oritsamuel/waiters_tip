@@ -67,26 +67,6 @@ export default function TipModal({
       const data = await res.json();
 
       if (res.ok && data.isSuccessful) {
-        // Record to our mock backend
-        try {
-          await fetch('/api/transaction', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              companyId: String(companyId),
-              branchCode: String(effectiveBranchCode || effectiveBranchId),
-              ...(effectiveBranchId ? { branchId: String(effectiveBranchId) } : {}),
-              waiterPhone: waiterPhoneNumber,
-              payerPhone: payerPhoneNumber,
-              tipAmount: tip,
-              rating,
-              comment,
-            })
-          });
-        } catch (dbErr) {
-          console.error("Failed to save to mock db", dbErr);
-        }
-
         router.push("/success");
       } else {
         alert(data.message || "Payment not successful");

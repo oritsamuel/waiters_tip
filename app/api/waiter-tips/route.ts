@@ -1,11 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getAuthToken } from '@/lib/auth';
-import { getCompanyData } from '@/lib/db';
 import {
   HULUBEJE_API_URL,
   HULUBEJE_API_KEY,
-  DEFAULT_COMPANY_ID,
-  DEFAULT_BRANCH_CODE,
 } from '@/lib/config';
 
 function buildExternalUrl(requestUrl: string) {
@@ -29,14 +26,6 @@ function buildExternalUrl(requestUrl: string) {
 
   if (requestedBranchCode && !requestedBranchId) {
     externalUrl.searchParams.set('branchId', requestedBranchCode);
-  }
-
-  if (!externalUrl.searchParams.has('companyId')) {
-    externalUrl.searchParams.set('companyId', DEFAULT_COMPANY_ID);
-  }
-
-  if (!externalUrl.searchParams.has('branchCode')) {
-    externalUrl.searchParams.set('branchCode', DEFAULT_BRANCH_CODE);
   }
 
   if (!externalUrl.searchParams.has('branchId') && externalUrl.searchParams.has('branchCode')) {
@@ -63,48 +52,43 @@ export async function GET(request: Request) {
       },
     });
 
-    const payload = await response.json().catch(() => null);
+    const responseText = await response.text();
+    let payload: unknown = null;
+    try {
+      payload = JSON.parse(responseText);
+    } catch {
+      payload = null;
+    }
 
     if (!response.ok) {
-      const message = payload?.message || payload?.error || 'Failed to fetch waiters.';
+      const errorPayload = payload && typeof payload === 'object'
+        ? payload as Record<string, unknown>
+        : {};
+      const errors = typeof errorPayload.errors === 'string'
+        ? errorPayload.errors
+        : Array.isArray(errorPayload.errors)
+          ? errorPayload.errors.filter((item): item is string => typeof item === 'string').join('; ')
+          : undefined;
+      const upstreamMessage = [
+        errorPayload.message,
+        errorPayload.error,
+        errorPayload.title,
+        errorPayload.detail,
+        errors,
+      ].find((value): value is string => typeof value === 'string' && value.trim().length > 0);
+      const plainText = responseText.trim();
+      const message = upstreamMessage ||
+        (plainText && !plainText.startsWith('<') ? plainText.slice(0, 240) : `Upstream request failed (${response.status} ${response.statusText}).`);
       return NextResponse.json({ success: false, error: message }, { status: response.status || 500 });
     }
 
-    const data = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : [];
-    const query = new URL(request.url).searchParams;
-    const companyId = query.get('companyId') || DEFAULT_COMPANY_ID;
-    const branchCode = query.get('branchCode') || query.get('branch') || DEFAULT_BRANCH_CODE;
-
-    if (companyId && branchCode) {
-      const companyData = await getCompanyData(companyId, branchCode);
-      const waiterStateMap = new Map<string, boolean>();
-
-      (companyData.waiters || []).forEach((waiter) => {
-        const state = typeof waiter.isActive === 'boolean' ? waiter.isActive : waiter.status !== 'terminated';
-        if (waiter.phone) waiterStateMap.set(String(waiter.phone), state);
-        if (waiter.id) waiterStateMap.set(String(waiter.id), state);
-      });
-
-      data.forEach((waiter: Record<string, unknown>) => {
-        const candidateKeys = [
-          waiter.waiterPhoneNumber,
-          waiter.phone,
-          waiter.id,
-          waiter.waiterId,
-          waiter.waiter_id,
-        ].filter((value): value is string => typeof value === 'string' && value.trim().length > 0);
-
-        const activeState = candidateKeys.find((key) => waiterStateMap.has(String(key)));
-        if (!activeState) return;
-
-        const isActive = waiterStateMap.get(String(activeState)) ?? true;
-        waiter.isActive = isActive;
-        waiter.status = isActive ? 'active' : 'terminated';
-      });
-    }
+    const dataPayload = payload && typeof payload === 'object' && !Array.isArray(payload)
+      ? payload as Record<string, unknown>
+      : null;
+    const data = Array.isArray(dataPayload?.data) ? dataPayload.data : Array.isArray(payload) ? payload : [];
 
     return NextResponse.json({ success: true, data });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -147,7 +131,7 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({ success: true, data: payload?.data ?? payload ?? null });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

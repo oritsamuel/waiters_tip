@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { HULUBEJE_API_KEY, HULUBEJE_AUTH_TOKEN } from '@/lib/config';
+import { getAuthToken } from '@/lib/auth';
+import { HULUBEJE_API_KEY } from '@/lib/config';
 
 const WAITER_GET_URL = 'https://v7-hulubeje.cnetcommerce.com/api/waiter/get';
 
 export async function GET(request: NextRequest) {
+  const token = await getAuthToken();
+  if (!token) {
+    return NextResponse.json(
+      { success: false, message: 'Unauthorized' },
+      { status: 401 },
+    );
+  }
+
   const phoneNumber = request.nextUrl.searchParams.get('phoneNumber')?.trim();
   const companyId = request.nextUrl.searchParams.get('companyId')?.trim();
 
@@ -24,7 +33,7 @@ export async function GET(request: NextRequest) {
       headers: {
         'Content-Type': 'application/json',
         'x-api-key': HULUBEJE_API_KEY,
-        Authorization: `Bearer ${HULUBEJE_AUTH_TOKEN}`,
+        Authorization: `Bearer ${token}`,
       },
     });
     const payload = await response.json().catch(() => null);

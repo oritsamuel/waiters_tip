@@ -4,8 +4,6 @@ import { getAuthToken } from '@/lib/auth';
 import {
   HULUBEJE_API_URL,
   HULUBEJE_API_KEY,
-  DEFAULT_COMPANY_ID,
-  DEFAULT_BRANCH_CODE,
 } from '@/lib/config';
 
 function buildExternalUrl(requestUrl: string, id: string) {
@@ -29,14 +27,6 @@ function buildExternalUrl(requestUrl: string, id: string) {
 
   if (requestedBranchCode && !requestedBranchId) {
     externalUrl.searchParams.set('branchId', requestedBranchCode);
-  }
-
-  if (!externalUrl.searchParams.has('companyId')) {
-    externalUrl.searchParams.set('companyId', DEFAULT_COMPANY_ID);
-  }
-
-  if (!externalUrl.searchParams.has('branchCode')) {
-    externalUrl.searchParams.set('branchCode', DEFAULT_BRANCH_CODE);
   }
 
   if (!externalUrl.searchParams.has('branchId') && externalUrl.searchParams.has('branchCode')) {
@@ -81,7 +71,7 @@ export async function GET(
         : payload?.data ?? payload ?? null;
 
     return NextResponse.json({ success: true, data });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

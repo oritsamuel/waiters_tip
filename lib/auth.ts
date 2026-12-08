@@ -9,7 +9,16 @@ export function isLikelyJwt(token: string | null | undefined): boolean {
   }
 
   const parts = token.split('.');
-  return parts.length === 3 && parts.every((part) => part.length > 0);
+  if (parts.length !== 3 || !parts.every((part) => part.length > 0)) {
+    return false;
+  }
+
+  try {
+    const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+    return typeof payload.exp !== 'number' || payload.exp > Date.now() / 1000;
+  } catch {
+    return false;
+  }
 }
 
 export async function getAuthToken(): Promise<string | null> {

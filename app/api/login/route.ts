@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { setAuthCookie } from '@/lib/auth';
-import { HULUBEJE_AUTH_URL, HULUBEJE_API_KEY, HULUBEJE_AUTH_TOKEN } from '@/lib/config';
+import { HULUBEJE_AUTH_URL, HULUBEJE_API_KEY } from '@/lib/config';
 
 export async function POST(request: Request) {
   try {
@@ -12,35 +12,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Phone number and password are required.' }, { status: 400 });
     }
 
-    const authAttempts = [
-      { Authorization: HULUBEJE_AUTH_TOKEN },
-      { Authorization: `Bearer ${HULUBEJE_AUTH_TOKEN}` },
-    ];
-
-    let lastPayload: any = null;
-    let lastResponseStatus = 0;
-
-    for (const authHeader of authAttempts) {
-      const response = await fetch(HULUBEJE_AUTH_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': HULUBEJE_API_KEY,
-          ...authHeader,
-        },
-        body: JSON.stringify({
-          code: rawPhone,
-          password,
-        }),
-      });
-
-      lastResponseStatus = response.status;
-      lastPayload = await response.json().catch(() => null);
-
-      if (response.ok || (response.status !== 401 && response.status !== 403)) {
-        break;
-      }
-    }
+    const authResponse = await fetch(HULUBEJE_AUTH_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': HULUBEJE_API_KEY,
+      },
+      body: JSON.stringify({
+        code: rawPhone,
+        password,
+      }),
+    });
+    const lastResponseStatus = authResponse.status;
+    const lastPayload = await authResponse.json().catch(() => null);
 
     const authSucceeded = lastPayload?.isSuccessful === true || lastPayload?.success === true;
     if (!authSucceeded) {
@@ -59,7 +43,7 @@ export async function POST(request: Request) {
     const response = NextResponse.json({ success: true });
     setAuthCookie(response, token);
     return response;
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

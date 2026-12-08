@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { HULUBEJE_API_KEY, HULUBEJE_AUTH_TOKEN } from '@/lib/config';
+import { getAuthToken } from '@/lib/auth';
+import { HULUBEJE_API_KEY } from '@/lib/config';
 
 const MERCHANTS_URL = 'https://v7-hulubeje.cnetcommerce.com/api/auth/merchants';
 const COMPANY_BY_TIN_URL = 'https://v7-hulubeje.cnetcommerce.com/api/routing/getcompanybytin';
@@ -49,7 +50,7 @@ function findCompanyLogo(payload: unknown): string | undefined {
   return search(payload);
 }
 
-async function getCompanyLogoByTin(tin: string): Promise<string | undefined> {
+async function getCompanyLogoByTin(tin: string, token: string): Promise<string | undefined> {
   const url = new URL(COMPANY_BY_TIN_URL);
   url.searchParams.set('tin', tin);
 
@@ -58,7 +59,7 @@ async function getCompanyLogoByTin(tin: string): Promise<string | undefined> {
     headers: {
       'Content-Type': 'application/json',
       'x-api-key': HULUBEJE_API_KEY,
-      Authorization: `Bearer ${HULUBEJE_AUTH_TOKEN}`,
+      Authorization: `Bearer ${token}`,
     },
   });
 
@@ -85,6 +86,11 @@ function normalizeMerchantList(payload: unknown): MerchantRecord[] {
 
 export async function GET(request: NextRequest) {
   try {
+    const token = await getAuthToken();
+    if (!token) {
+      return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+    }
+
     const companyId = request.nextUrl.searchParams.get('companyId')?.trim();
 
     if (!companyId) {
@@ -99,7 +105,7 @@ export async function GET(request: NextRequest) {
       headers: {
         'Content-Type': 'application/json',
         'x-api-key': HULUBEJE_API_KEY,
-        Authorization: `Bearer ${HULUBEJE_AUTH_TOKEN}`,
+        Authorization: `Bearer ${token}`,
       },
     });
 
@@ -150,7 +156,7 @@ export async function GET(request: NextRequest) {
 
       if (tin) {
         try {
-          companyLogo = await getCompanyLogoByTin(tin);
+          companyLogo = await getCompanyLogoByTin(tin, token);
         } catch {
           companyLogo = undefined;
         }

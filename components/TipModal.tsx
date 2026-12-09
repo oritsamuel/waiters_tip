@@ -46,7 +46,6 @@ export default function TipModal({
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-api-key": "5D5EAFF4-D29A-485B-BDB9-785EF86FFFAE",
         },
         body: JSON.stringify({
           waiterPhoneNumber,

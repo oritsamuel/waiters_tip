@@ -6,7 +6,6 @@ import { HULUBEJE_TIP_URL, HULUBEJE_API_KEY } from '@/lib/config';
  * In production this should come from an environment variable — for now it
  * matches the shared Hulubeje key so existing callers keep working.
  */
-const PAYMENT_API_KEY = process.env.PAYMENT_API_KEY || HULUBEJE_API_KEY;
 
 function normalizeWaiterPhoneNumber(value: unknown): string {
   let phone = String(value ?? '').replace(/\D/g, '');
@@ -32,15 +31,6 @@ function normalizeWaiterPhoneNumber(value: unknown): string {
  */
 export async function POST(request: NextRequest) {
   try {
-    // --- API-key authentication ---
-    const apiKey = request.headers.get('x-api-key');
-    if (!apiKey || apiKey !== PAYMENT_API_KEY) {
-      return NextResponse.json(
-        { success: false, message: 'Missing or invalid payment API key.' },
-        { status: 401 },
-      );
-    }
-
     // --- Parse and validate body ---
     const body = await request.json().catch(() => null);
     if (!body) {

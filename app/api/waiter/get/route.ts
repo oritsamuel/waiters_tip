@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthToken } from '@/lib/auth';
-import { HULUBEJE_API_KEY } from '@/lib/config';
-
-const WAITER_GET_URL = 'http://196.191.244.136:8090/api/waiter/get';
+import { HULUBEJE_API_KEY, HULUBEJE_WAITER_GET_URL } from '@/lib/config';
 
 export async function GET(request: NextRequest) {
   const token = await getAuthToken();
@@ -24,7 +22,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const url = new URL(WAITER_GET_URL);
+    const url = new URL(HULUBEJE_WAITER_GET_URL);
     url.searchParams.set('phoneNumber', phoneNumber);
     url.searchParams.set('companyId', companyId);
 

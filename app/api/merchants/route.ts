@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthToken } from '@/lib/auth';
-import { HULUBEJE_API_KEY } from '@/lib/config';
-
-const MERCHANTS_URL = 'http://196.191.244.136:8090/api/auth/merchants';
-const COMPANY_BY_TIN_URL = 'http://196.191.244.136:8090/api/routing/getcompanybytin';
+import {
+  HULUBEJE_API_KEY,
+  HULUBEJE_MERCHANTS_URL,
+  HULUBEJE_COMPANY_BY_TIN_URL,
+} from '@/lib/config';
 
 type MerchantRecord = Record<string, unknown>;
 
@@ -51,7 +52,7 @@ function findCompanyLogo(payload: unknown): string | undefined {
 }
 
 async function getCompanyLogoByTin(tin: string, token: string): Promise<string | undefined> {
-  const url = new URL(COMPANY_BY_TIN_URL);
+  const url = new URL(HULUBEJE_COMPANY_BY_TIN_URL);
   url.searchParams.set('tin', tin);
 
   const response = await fetch(url, {
@@ -100,7 +101,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const response = await fetch(MERCHANTS_URL, {
+    const response = await fetch(HULUBEJE_MERCHANTS_URL, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',

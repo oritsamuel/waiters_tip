@@ -64,12 +64,12 @@ export default function TipModal({
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
 
       if (res.ok && data.isSuccessful) {
         router.push("/success");
       } else {
-        alert(data.message || "Payment not successful");
+        alert(data?.error || data?.message || "Payment not successful");
         setLoading(false);
       }
     } catch (err) {

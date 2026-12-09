@@ -118,6 +118,7 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         fullName,
+        name: fullName,
         phone,
         remark,
       }),

@@ -163,7 +163,7 @@ function PageContent() {
 
                 if (!res.ok) {
                     if (isMounted) {
-                        setError(payload?.message || "Invalid or inactive company/branch combination.");
+                        setError(payload?.error || payload?.message || "Invalid or inactive company/branch combination.");
                         setLoading(false);
                     }
                     return;

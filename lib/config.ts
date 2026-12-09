@@ -1,10 +1,10 @@
 export const HULUBEJE_AUTH_URL =
   process.env.HULUBEJE_AUTH_URL ||
-  'https://v7-hulubeje.cnetcommerce.com/api/auth/login';
+  'http://196.191.244.136:8090/api/auth/login';
 
 export const HULUBEJE_API_URL =
   process.env.HULUBEJE_API_URL ||
-  'https://v7-hulubeje.cnetcommerce.com/api/waiter-tips';
+  'http://196.191.244.136:8090/api/waiter-tips';
 
 export const HULUBEJE_PUBLIC_API_URL =
   process.env.HULUBEJE_PUBLIC_API_URL ||
@@ -16,5 +16,5 @@ export const HULUBEJE_API_KEY =
 
 export const HULUBEJE_TIP_URL =
   process.env.HULUBEJE_TIP_URL ||
-  'https://v7-hulubeje.cnetcommerce.com/api/waiter/tip';
+  'http://196.191.244.136:8090/api/waiter/tip';
 

@@ -8,6 +8,20 @@ import { HULUBEJE_TIP_URL, HULUBEJE_API_KEY } from '@/lib/config';
  */
 const PAYMENT_API_KEY = process.env.PAYMENT_API_KEY || HULUBEJE_API_KEY;
 
+function normalizeWaiterPhoneNumber(value: unknown): string {
+  let phone = String(value ?? '').replace(/\D/g, '');
+
+  if (phone.startsWith('251')) {
+    phone = phone.slice(3);
+  }
+
+  if (phone.length === 9 && phone.startsWith('9')) {
+    phone = `0${phone}`;
+  }
+
+  return phone;
+}
+
 /**
  * POST /api/waiter/tip
  *
@@ -67,7 +81,7 @@ export async function POST(request: NextRequest) {
         'x-api-key': HULUBEJE_API_KEY,
       },
       body: JSON.stringify({
-        waiterPhoneNumber,
+        waiterPhoneNumber: normalizeWaiterPhoneNumber(waiterPhoneNumber),
         payerPhoneNumber,
         companyId,
         ...(branchId != null && { branchId }),

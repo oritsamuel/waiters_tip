@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAuthToken } from '@/lib/auth';
 import { HULUBEJE_API_KEY } from '@/lib/config';
 
-const MERCHANTS_URL = 'https://v7-hulubeje.cnetcommerce.com/api/auth/merchants';
-const COMPANY_BY_TIN_URL = 'https://v7-hulubeje.cnetcommerce.com/api/routing/getcompanybytin';
+const MERCHANTS_URL = 'http://196.191.244.136:8090/api/auth/merchants';
+const COMPANY_BY_TIN_URL = 'http://196.191.244.136:8090/api/routing/getcompanybytin';
 
 type MerchantRecord = Record<string, unknown>;
 
